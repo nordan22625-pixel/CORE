@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.nordan22625_pixel.twa",
+        "sha256_cert_fingerprints": ["05:43:99:14:81:C6:03:A9:07:83:89:6B:B0:FB:F4:2C:C9:CF:EF:48:98:ED:EA:A0:47:E2:33:64:A4:42:3C:24"]
+      }
+    }]
