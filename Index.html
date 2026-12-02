@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#111113">
+<title>CORE // v1.1</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23161618'/%3E%3Cpolygon points='32,8 50,15 56,34 46,51 26,55 11,42 11,22' fill='none' stroke='%2333363d' stroke-width='2'/%3E%3Cpolygon points='32,14 46,20 50,35 41,47 26,49 16,38 18,23' fill='rgba(245,166,35,0.22)' stroke='%23f5a623' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23f5a623'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #111113;
+    --card: #1c1c1f;
+    --card-2: #242428;
+    --border: #2c2c31;
+    --text: #f2f2f5;
+    --muted: #8e8e98;
+    --accent: #f5a623;
+    --accent-dark: #3a2b12;
+    --blue: #3b6ea5;
+    --green: #38a169;
+    --red: #e05252;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 84px;
+    user-select: none;
+  }
+  .container { max-width: 480px; margin: 0 auto; padding: 14px; }
+
+  /* Top Status Card */
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+  .brand svg { width: 28px; height: 28px; }
+  .icon-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    width: 34px; height: 34px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .status-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .status-left { display: flex; gap: 18px; align-items: baseline; }
+  .stat-num { font-size: 26px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .cap-box {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 12px; text-align: right;
+  }
+  .cap-lbl { font-size: 11px; color: var(--muted); }
+  .cap-val { font-size: 16px; font-weight: 700; color: #52c47c; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  /* Section Header */
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .sec-title { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .sec-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .btn-primary {
+    background: var(--accent); color: #111113; border: none; border-radius: 999px;
+    padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  .btn-secondary {
+    background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .btn-donate {
+    background: linear-gradient(135deg, #f5a623, #e08e12);
+    color: #111113; border: none; border-radius: 12px;
+    padding: 12px 16px; font-weight: 700; font-size: 14px; width: 100%;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none;
+  }
+
+  /* Filter Chips */
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer;
+  }
+  .chip.active { background: var(--blue); border-color: var(--blue); font-weight: 600; }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 12px;
+  }
+  .branch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .branch-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .branch-lvl { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .task-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-top: 1px solid var(--border);
+  }
+  .task-item:first-of-type { border-top: none; padding-top: 4px; }
+  .task-item:last-of-type { padding-bottom: 2px; }
+  .task-title { font-size: 14px; font-weight: 600; }
+  .task-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .xp-btn {
+    background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: 13px;
+    cursor: pointer; min-width: 60px; font-variant-numeric: tabular-nums;
+  }
+  .xp-btn:active { transform: scale(0.95); background: var(--blue); }
+  .xp-btn.done { opacity: 0.45; }
+
+  /* Finance */
+  .accounts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .acc-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px;
+  }
+  .acc-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .acc-sum { font-size: 20px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .progress-bg { background: var(--card-2); height: 6px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { background: var(--accent); height: 100%; transition: width 0.25s; }
+  .fin-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+
+  .debt-row {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; margin-top: 8px;
+  }
+  .debt-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .debt-controls { display: flex; gap: 6px; }
+  .debt-controls input {
+    flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; min-width: 0;
+  }
+  .debt-controls button {
+    background: var(--blue); border: none; color: #fff; border-radius: 8px;
+    padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .debt-controls button.close-all { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+
+  /* Charts & Radar */
+  .radar-wrap { display: flex; justify-content: center; padding: 6px 0; }
+  .chart-box { height: 148px; width: 100%; position: relative; margin-top: 8px; }
+  .chart-box svg { width: 100%; height: 100%; display: block; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+  .kpi-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #161618; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 0 12px; z-index: 50;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 11px; cursor: pointer;
+  }
+  .nav-btn.active { color: var(--accent); font-weight: 600; }
+  .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    display: none; align-items: flex-end; justify-content: center; z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--card); border-top: 1px solid var(--border);
+    border-radius: 20px 20px 0 0; width: 100%; max-width: 480px;
+    padding: 18px; max-height: 88vh; overflow-y: auto;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px;
+  }
+  .tabs-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .tab-m {
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px; border-radius: 10px; font-size: 13px; cursor: pointer; text-align: center;
+  }
+  .tab-m.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+  .footer-sign { text-align: center; font-size: 11px; color: var(--muted); margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="top-bar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="16" fill="#1c1c1f" stroke="#2c2c31" stroke-width="2"/>
+        <polygon points="32,8 50,15 56,34 46,51 26,55 11,42 11,22" fill="none" stroke="#3a3d45" stroke-width="2"/>
+        <polygon points="32,14 46,20 50,35 41,47 26,49 16,38 18,23" fill="rgba(245,166,35,0.22)" stroke="#f5a623" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="3" fill="#f5a623"/>
+      </svg>
+      <span>CORE // v1.1</span>
+    </div>
+    <button class="icon-btn" onclick="openModal('helpModal')">?</button>
+  </div>
+
+  <!-- Global Status -->
+  <div class="status-card">
+    <div class="status-left">
+      <div>
+        <div class="stat-num" id="globalLvl">1</div>
+        <div class="stat-lbl">Уровень</div>
+      </div>
+      <div>
+        <div class="stat-num" id="globalXp" style="font-size:20px;">0</div>
+        <div class="stat-lbl">XP</div>
+      </div>
+      <div>
+        <div class="stat-num" id="globalStreak" style="font-size:20px;">0д</div>
+        <div class="stat-lbl">Стрик</div>
+      </div>
+    </div>
+    <div class="cap-box">
+      <div class="cap-lbl">Общий капитал</div>
+      <div class="cap-val" id="globalCap">0 ₽</div>
+    </div>
+  </div>
+
+  <!-- PAGE 1: QUESTS -->
+  <div id="page-quests" class="page active">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title">Оперативные задачи</div>
+        <div class="sec-sub" id="todayDate">сегодня</div>
+      </div>
+      <button class="btn-primary" onclick="openModal('addModal')">+ Добавить</button>
+    </div>
+    <div class="chips" id="branchChips"></div>
+    <div id="tasksContainer"></div>
+  </div>
+
+  <!-- PAGE 2: STATS -->
+  <div id="page-stats" class="page">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title">Профиль и Радар</div>
+        <div class="sec-sub">Баланс всех 9 сфер жизни</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="radar-wrap" id="radarContainer"></div>
+    </div>
+    <div id="branchesDetail"></div>
+  </div>
+
+  <!-- PAGE 3: FINANCE -->
+  <div id="page-finance" class="page">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title">Финансы и Резерв</div>
+        <div class="sec-sub">Раздельный учёт счетов и долгов</div>
+      </div>
+      <button class="btn-secondary" onclick="openModal('goalModal')">Цель</button>
+    </div>
+
+    <div class="accounts-grid">
+      <div class="acc-card">
+        <div class="acc-title">Основной счёт</div>
+        <div class="acc-sum" id="mainBal">0 ₽</div>
+        <div class="sec-sub" style="margin-top:6px;">Доходы и траты</div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-title">Накопительный</div>
+        <div class="acc-sum" style="color:var(--accent);" id="savBal">0 ₽</div>
+        <div class="progress-bg"><div class="progress-fill" id="savBar" style="width:0%"></div></div>
+        <div class="sec-sub" style="margin-top:4px;" id="savGoalLbl">Цель: 100 000 ₽</div>
+      </div>
+    </div>
+
+    <div class="fin-actions">
+      <button class="btn-secondary" style="color:#52c47c;" onclick="openTxModal('in')">+ Доход</button>
+      <button class="btn-secondary" style="color:var(--red);" onclick="openTxModal('out')">- Расход</button>
+      <button class="btn-secondary" style="color:var(--accent);" onclick="openTxModal('transfer')">⇄ Перевод</button>
+    </div>
+
+    <div class="card">
+      <div class="branch-head">
+        <div class="branch-name">Долги и займы</div>
+        <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="openModal('debtModal')">+ Запись</button>
+      </div>
+      <div class="tabs-mini">
+        <div class="tab-m active" id="dTabThey" onclick="setDebtFilter('they')">Мне должны (<span id="sumThey">0</span> ₽)</div>
+        <div class="tab-m" id="dTabMe" onclick="setDebtFilter('me')">Я должен (<span id="sumMe">0</span> ₽)</div>
+      </div>
+      <div id="debtsList"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: CHARTS (Compact at bottom) -->
+  <div id="page-charts" class="page">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title">Аналитика</div>
+        <div class="sec-sub">Динамика и ручной ввод</div>
+      </div>
+      <button class="btn-primary" onclick="openModal('manualLogModal')">+ Ввести</button>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpiTotalXp">0</div>
+        <div class="kpi-lbl">Всего XP</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpiDone">0</div>
+        <div class="kpi-lbl">Выполнено</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpiWeight">—</div>
+        <div class="kpi-lbl">Вес (кг)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="branch-head">
+        <div class="branch-name">Журнал показателей</div>
+      </div>
+      <div id="manualLogsList" style="max-height:150px;overflow-y:auto;"></div>
+    </div>
+
+    <!-- Bottom Compact Chart -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="branch-head">
+        <div class="branch-name" id="chartTitle">График активности (XP)</div>
+        <select id="chartMetric" onchange="renderChart()" style="background:var(--card-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px;">
+          <option value="xp">Опыт (XP)</option>
+          <option value="cap">Капитал (₽)</option>
+          <option value="weight">Вес тела (кг)</option>
+        </select>
+      </div>
+      <div class="chart-box" id="chartContainer"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: SYSTEM -->
+  <div id="page-system" class="page">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title">Система</div>
+        <div class="sec-sub">Резервное копирование и авторство</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="branch-name" style="margin-bottom:6px;">Поддержать развитие CORE</div>
+      <div class="sec-sub" style="margin-bottom:12px;line-height:1.45;">
+        Приложение полностью бесплатно, без рекламы и скрытых подписок. Если трекер помогает держать дисциплину и порядок в делах — можешь поддержать автора любой суммой.
+      </div>
+      <a id="donateLinkBtn" href="https://yoomoney.ru/fundraise/1LTTOJQM1HA.261202" target="_blank" rel="noopener noreferrer" class="btn-donate">
+        Поддержать автора (ЮMoney / СБП)
+      </a>
+      <div id="tgLinkWrap" style="margin-top:8px;display:none;">
+        <a id="tgLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="display:block;text-align:center;text-decoration:none;">
+          Telegram-канал автора
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="branch-name" style="margin-bottom:10px;">База данных (JSON)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-secondary" onclick="exportData()">Скачать бэкап</button>
+        <label class="btn-secondary" style="text-align:center;cursor:pointer;">
+          Загрузить бэкап
+          <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="branch-name" style="margin-bottom:6px;">О приложении</div>
+      <div class="sec-sub" style="line-height:1.5;">
+        <strong>CORE</strong> — персональная система контроля показателей, финансов и привычек.<br>
+        Версия: <strong>1.1 Release</strong><br>
+        Создатель и концепция: <strong>Георгий Ц.</strong> (2026)
+      </div>
+    </div>
+
+    <button class="btn-secondary" style="width:100%;color:var(--red);margin-top:6px;" onclick="resetAll()">Сбросить весь прогресс</button>
+  </div>
+
+  <div class="footer-sign">CORE // Создатель: Георгий Ц. · 2026</div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchPage('quests', this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+    <span>Квесты</span>
+  </button>
+  <button class="nav-btn" onclick="switchPage('stats', this)">
+    <svg viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+    <span>Статы</span>
+  </button>
+  <button class="nav-btn" onclick="switchPage('finance', this)">
+    <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+    <span>Финансы</span>
+  </button>
+  <button class="nav-btn" onclick="switchPage('charts', this)">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Графики</span>
+  </button>
+  <button class="nav-btn" onclick="switchPage('system', this)">
+    <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    <span>Система</span>
+  </button>
+</nav>
+
+<!-- MODAL: ADD TASK OR BRANCH -->
+<div class="modal-bg" id="addModal" onclick="if(event.target===this)closeModal('addModal')">
+  <div class="modal">
+    <div class="sec-head">
+      <div class="sec-title" style="font-size:17px;">Новая запись</div>
+      <button class="icon-btn" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="tabs-mini">
+      <div class="tab-m active" id="mTabTask" onclick="setAddMode('task')">Задача / привычка</div>
+      <div class="tab-m" id="mTabBranch" onclick="setAddMode('branch')">Новая ветка статов</div>
+    </div>
+
+    <div id="formTask">
+      <div class="field">
+        <label>Ветка характеристики</label>
+        <select id="newTaskBranch"></select>
+      </div>
+      <div class="field">
+        <label>Название задачи</label>
+        <input type="text" id="newTaskTitle" placeholder="Например: Пробежка 5 км">
+      </div>
+      <div class="field">
+        <label>Награда (XP)</label>
+        <input type="number" id="newTaskXp" value="25" min="5" max="500">
+      </div>
+      <div class="field">
+        <label>Режим выполнения</label>
+        <select id="newTaskRepeat">
+          <option value="multi">Многократно в день</option>
+          <option value="daily">1 раз в день</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="createTask()">Создать задачу</button>
+    </div>
+
+    <div id="formBranch" style="display:none;">
+      <div class="field">
+        <label>Название новой характеристики</label>
+        <input type="text" id="newBranchName" placeholder="Например: Вождение / Инвестиции">
+      </div>
+      <div class="field">
+        <label>Цвет индикатора</label>
+        <input type="color" id="newBranchColor" value="#f5a623" style="height:42px;padding:4px;">
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="createBranch()">Добавить ветку</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: FINANCE TX -->
+<div class="modal-bg" id="txModal" onclick="if(event.target===this)closeModal('txModal')">
+  <div class="modal">
+    <div class="sec-head">
+      <div class="sec-title" style="font-size:17px;" id="txModalTitle">Операция</div>
+      <button class="icon-btn" onclick="closeModal('txModal')">✕</button>
+    </div>
+    <div class="field" id="txAccField">
+      <label id="txAccLabel">Счёт</label>
+      <select id="txAccount">
+        <option value="main">Основной счёт</option>
+        <option value="savings">Накопительный счёт</option>
+      </select>
+    </div>
+    <div class="field" id="txDirField" style="display:none;">
+      <label>Направление перевода</label>
+      <select id="txDirection">
+        <option value="main_to_sav">С Основного → на Накопительный</option>
+        <option value="sav_to_main">С Накопительного → на Основной</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Сумма (₽)</label>
+      <input type="number" id="txAmount" placeholder="0">
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="submitTx()">Подтвердить</button>
+  </div>
+</div>
+
+<!-- MODAL: DEBT -->
+<div class="modal-bg" id="debtModal" onclick="if(event.target===this)closeModal('debtModal')">
+  <div class="modal">
+    <div class="sec-head">
+      <div class="sec-title" style="font-size:17px;">Добавить долг / займ</div>
+      <button class="icon-btn" onclick="closeModal('debtModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>Тип записи</label>
+      <select id="debtType">
+        <option value="they">Мне должны (актив)</option>
+        <option value="me">Я должен (пассив)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Кому / от кого</label>
+      <input type="text" id="debtPerson" placeholder="Имя или описание">
+    </div>
+    <div class="field">
+      <label>Сумма (₽)</label>
+      <input type="number" id="debtAmount" placeholder="10000">
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="createDebt()">Сохранить</button>
+  </div>
+</div>
+
+<!-- MODAL: GOAL -->
+<div class="modal-bg" id="goalModal" onclick="if(event.target===this)closeModal('goalModal')">
+  <div class="modal">
+    <div class="sec-head">
+      <div class="sec-title" style="font-size:17px;">Цель накоплений</div>
+      <button class="icon-btn" onclick="closeModal('goalModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>Целевая сумма на накопительном счёте (₽)</label>
+      <input type="number" id="goalInput" placeholder="100000">
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="saveGoal()">Обновить цель</button>
+  </div>
+</div>
+
+<!-- MODAL: MANUAL LOG -->
+<div class="modal-bg" id="manualLogModal" onclick="if(event.target===this)closeModal('manualLogModal')">
+  <div class="modal">
+    <div class="sec-head">
+      <div class="sec-title" style="font-size:17px;">Ручной ввод данных</div>
+      <button class="icon-btn" onclick="closeModal('manualLogModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>Дата</label>
+      <input type="date" id="logDate">
+    </div>
+    <div class="field">
+      <label>Опыт за день (XP, необязательно)</label>
+      <input type="number" id="logXp" placeholder="Например: 120">
+    </div>
+    <div class="field">
+      <label>Капитал на эту дату (₽, необязательно)</label>
+      <input type="number" id="logCap" placeholder="Например: 45000">
+    </div>
+    <div class="field">
+      <label>Вес тела (кг, необязательно)</label>
+      <input type="number" step="0.1" id="logWeight" placeholder="Например: 81.5">
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="saveManualLog()">Сохранить в график</button>
+  </div>
+</div>
+
+<!-- MODAL: HELP -->
+<div class="modal-bg" id="helpModal" onclick="if(event.target===this)closeModal('helpModal')">
+  <div class="modal">
+    <div class="sec-head">
+      <div class="sec-title" style="font-size:17px;">Справка CORE</div>
+      <button class="icon-btn" onclick="closeModal('helpModal')">✕</button>
+    </div>
+    <div class="sec-sub" style="line-height:1.55;">
+      1. <strong>Квесты:</strong> нажимай на кнопку XP справа от задачи, чтобы начислить опыт в нужную ветку.<br><br>
+      2. <strong>Свои задачи и статы:</strong> кнопка <em>«+ Добавить»</em> позволяет вписать любую привычку или создать новую характеристику.<br><br>
+      3. <strong>Финансы:</strong> Основной счёт — для повседневных трат, Накопительный — для резерва. В долгах можно вписывать любую точную сумму частичного возврата.<br><br>
+      4. <strong>Бэкап:</strong> периодически сохраняй JSON-файл во вкладке «Система», чтобы не потерять прогресс при очистке кэша.
+    </div>
+  </div>
+</div>
+
+<script>
+// === НАСТРОЙКИ АВТОРА ===
+const AUTHOR_CONFIG = {
+  donateUrl: "https://yoomoney.ru/fundraise/1LTTOJQM1HA.261202",
+  telegramUrl: "" // Вставь сюда ссылку на свой ТГ-канал, например "https://t.me/твой_канал"
+};
+
+const STORAGE_KEY = "core_app_state_v1";
+
+const DEFAULT_BRANCHES = [
+  { id: "str", name: "Сила", color: "#e05252", xp: 0 },
+  { id: "int", name: "Ум", color: "#4a90e2", xp: 0 },
+  { id: "med", name: "Медийность", color: "#9b59b6", xp: 0 },
+  { id: "dis", name: "Дисциплина", color: "#f5a623", xp: 0 },
+  { id: "crf", name: "Ремесло", color: "#e67e22", xp: 0 },
+  { id: "wrk", name: "Работа", color: "#38a169", xp: 0 },
+  { id: "com", name: "Коммуникация", color: "#1abc9c", xp: 0 },
+  { id: "rec", name: "Восстановление", color: "#5dade2", xp: 0 },
+  { id: "hom", name: "Быт и Порядок", color: "#95a5a6", xp: 0 }
+];
+
+const DEFAULT_TASKS = [
+  { id: "t1", branch: "str", title: "Тренировка в зале", xp: 45, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t2", branch: "str", title: "Зарядка", xp: 15, repeat: "daily", count: 0, lastDate: "" },
+  { id: "t3", branch: "str", title: "Маленькие тренировки", xp: 10, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t4", branch: "int", title: "Чтение книги", xp: 25, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t5", branch: "int", title: "Просмотр умного контента", xp: 20, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t6", branch: "med", title: "Сделать и смонтировать видео", xp: 45, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t7", branch: "med", title: "Опубликовать пост", xp: 20, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t8", branch: "dis", title: "Подъём без переноса будильника", xp: 20, repeat: "daily", count: 0, lastDate: "" },
+  { id: "t9", branch: "dis", title: "План дня и отказ от лишнего", xp: 25, repeat: "daily", count: 0, lastDate: "" },
+  { id: "t10", branch: "crf", title: "Обучение новой работе", xp: 35, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t11", branch: "crf", title: "Подработка / практика руками", xp: 35, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t12", branch: "wrk", title: "Рабочая смена / основной доход", xp: 40, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t13", branch: "wrk", title: "Сверхурочно / доп. смена", xp: 50, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t14", branch: "com", title: "Разговорная практика языка", xp: 20, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t15", branch: "com", title: "Полезный контакт / переговоры", xp: 30, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t16", branch: "rec", title: "Полноценный сон / режим", xp: 25, repeat: "daily", count: 0, lastDate: "" },
+  { id: "t17", branch: "rec", title: "Растяжка / баня / прогулка", xp: 15, repeat: "multi", count: 0, lastDate: "" },
+  { id: "t18", branch: "hom", title: "Уборка и порядок дома", xp: 20, repeat: "daily", count: 0, lastDate: "" },
+  { id: "t19", branch: "hom", title: "Готовка еды / обслуживание техники", xp: 25, repeat: "multi", count: 0, lastDate: "" }
+];
+
+let state = loadState();
+let currentFilter = "all";
+let currentDebtTab = "they";
+let currentTxType = "in";
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("life_os_v5") || localStorage.getItem("life_os_v4");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        branches: parsed.branches || JSON.parse(JSON.stringify(DEFAULT_BRANCHES)),
+        tasks: parsed.tasks || JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        mainBalance: Number(parsed.mainBalance ?? parsed.balance ?? 0),
+        savingsBalance: Number(parsed.savingsBalance ?? 0),
+        savingsGoal: Number(parsed.savingsGoal ?? 100000),
+        debts: parsed.debts || [],
+        logs: parsed.logs || [],
+        streak: parsed.streak || 0,
+        lastActiveDate: parsed.lastActiveDate || ""
+      };
+    }
+  } catch (e) {}
+  return {
+    branches: JSON.parse(JSON.stringify(DEFAULT_BRANCHES)),
+    tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+    mainBalance: 0,
+    savingsBalance: 0,
+    savingsGoal: 100000,
+    debts: [],
+    logs: [],
+    streak: 0,
+    lastActiveDate: ""
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+}
+
+function fmtMoney(n) {
+  return Math.round(n).toLocaleString("ru-RU") + " ₽";
+}
+
+function renderAll() {
+  const totalXp = state.branches.reduce((s, b) => s + b.xp, 0);
+  const lvl = Math.floor(totalXp / 250) + 1;
+  document.getElementById("globalLvl").textContent = lvl;
+  document.getElementById("globalXp").textContent = totalXp;
+  document.getElementById("globalStreak").textContent = state.streak + "д";
+  document.getElementById("globalCap").textContent = fmtMoney(state.mainBalance + state.savingsBalance);
+
+  const d = new Date();
+  document.getElementById("todayDate").textContent = d.toLocaleDateString("ru-RU", { weekday: "short", day: "2-digit", month: "long" });
+
+  renderChips();
+  renderTasks();
+  renderStats();
+  renderFinance();
+  renderAnalytics();
+}
+
+function renderChips() {
+  const wrap = document.getElementById("branchChips");
+  let html = `<div class="chip ${currentFilter === 'all' ? 'active' : ''}" onclick="setFilter('all')">Все ветки</div>`;
+  state.branches.forEach(b => {
+    html += `<div class="chip ${currentFilter === b.id ? 'active' : ''}" onclick="setFilter('${b.id}')">${b.name}</div>`;
+  });
+  wrap.innerHTML = html;
+
+  const sel = document.getElementById("newTaskBranch");
+  sel.innerHTML = state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+}
+
+function setFilter(id) {
+  currentFilter = id;
+  renderChips();
+  renderTasks();
+}
+
+function renderTasks() {
+  const container = document.getElementById("tasksContainer");
+  const today = todayStr();
+  const visibleBranches = currentFilter === "all" ? state.branches : state.branches.filter(b => b.id === currentFilter);
+
+  container.innerHTML = visibleBranches.map(b => {
+    const bTasks = state.tasks.filter(t => t.branch === b.id);
+    if (!bTasks.length) return "";
+    const bLvl = Math.floor(b.xp / 100) + 1;
+    const bRem = b.xp % 100;
+    const tasksHtml = bTasks.map(t => {
+      const isDoneToday = t.repeat === "daily" && t.lastDate === today;
+      return `
+        <div class="task-item">
+          <div>
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">+${t.xp} XP · ${t.repeat === 'daily' ? '1/день' : 'Повтор'} · Выполнено: ${t.count}</div>
+          </div>
+          <button class="xp-btn ${isDoneToday ? 'done' : ''}" onclick="completeTask('${t.id}')">+${t.xp}</button>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="card">
+        <div class="branch-head">
+          <div class="branch-name"><span class="dot" style="background:${b.color}"></span>${b.name}</div>
+          <div class="branch-lvl">LVL ${bLvl} (${bRem}/100)</div>
+        </div>
+        ${tasksHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+function completeTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  const today = todayStr();
+  if (t.repeat === "daily" && t.lastDate === today) return;
+
+  t.count += 1;
+  t.lastDate = today;
+
+  const b = state.branches.find(x => x.id === t.branch);
+  if (b) b.xp += t.xp;
+
+  if (state.lastActiveDate !== today) {
+    state.streak += 1;
+    state.lastActiveDate = today;
+  }
+
+  let log = state.logs.find(l => l.date === today);
+  if (!log) {
+    log = { date: today, xp: 0, cap: state.mainBalance + state.savingsBalance, weight: null };
+    state.logs.push(log);
+  }
+  log.xp = (log.xp || 0) + t.xp;
+  log.cap = state.mainBalance + state.savingsBalance;
+
+  saveState();
+}
+
+function renderStats() {
+  const detail = document.getElementById("branchesDetail");
+  detail.innerHTML = state.branches.map(b => {
+    const lvl = Math.floor(b.xp / 100) + 1;
+    const pct = b.xp % 100;
+    return `
+      <div class="card" style="padding:12px;">
+        <div class="branch-head" style="margin-bottom:6px;">
+          <div class="branch-name"><span class="dot" style="background:${b.color}"></span>${b.name}</div>
+          <div class="branch-lvl">LVL ${lvl} · ${b.xp} XP</div>
+        </div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%;background:${b.color};"></div></div>
+      </div>
+    `;
+  }).join("");
+
+  // SVG Radar
+  const n = state.branches.length;
+  const size = 250, cx = 125, cy = 125, rMax = 82;
+  const maxXp = Math.max(100, ...state.branches.map(b => b.xp));
+  let gridSvg = "";
+  [0.33, 0.66, 1].forEach(scale => {
+    const pts = state.branches.map((_, i) => {
+      const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+      return `${cx + rMax * scale * Math.cos(ang)},${cy + rMax * scale * Math.sin(ang)}`;
+    }).join(" ");
+    gridSvg += `<polygon points="${pts}" fill="none" stroke="#2c2c31" stroke-width="1"/>`;
+  });
+
+  let axesSvg = "", labelsSvg = "";
+  const valPts = state.branches.map((b, i) => {
+    const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+    const x2 = cx + rMax * Math.cos(ang), y2 = cy + rMax * Math.sin(ang);
+    axesSvg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#2c2c31" stroke-width="1"/>`;
+    const lx = cx + (rMax + 22) * Math.cos(ang), ly = cy + (rMax + 16) * Math.sin(ang);
+    labelsSvg += `<text x="${lx}" y="${ly}" fill="#8e8e98" font-size="9" text-anchor="middle" dominant-baseline="middle">${b.name.slice(0,10)}</text>`;
+
+    const ratio = Math.max(0.12, b.xp / maxXp);
+    return `${cx + rMax * ratio * Math.cos(ang)},${cy + rMax * ratio * Math.sin(ang)}`;
+  }).join(" ");
+
+  document.getElementById("radarContainer").innerHTML = `
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      ${gridSvg}${axesSvg}
+      <polygon points="${valPts}" fill="rgba(245,166,35,0.22)" stroke="#f5a623" stroke-width="2"/>
+      ${labelsSvg}
+    </svg>
+  `;
+}
+
+function renderFinance() {
+  document.getElementById("mainBal").textContent = fmtMoney(state.mainBalance);
+  document.getElementById("savBal").textContent = fmtMoney(state.savingsBalance);
+  const pct = Math.min(100, Math.round((state.savingsBalance / Math.max(1, state.savingsGoal)) * 100));
+  document.getElementById("savBar").style.width = pct + "%";
+  document.getElementById("savGoalLbl").textContent = `Цель: ${fmtMoney(state.savingsGoal)} (${pct}%)`;
+
+  const sumThey = state.debts.filter(d => d.type === "they").reduce((s, d) => s + d.amount, 0);
+  const sumMe = state.debts.filter(d => d.type === "me").reduce((s, d) => s + d.amount, 0);
+  document.getElementById("sumThey").textContent = sumThey.toLocaleString("ru-RU");
+  document.getElementById("sumMe").textContent = sumMe.toLocaleString("ru-RU");
+
+  const list = document.getElementById("debtsList");
+  const filtered = state.debts.filter(d => d.type === currentDebtTab);
+  if (!filtered.length) {
+    list.innerHTML = `<div class="sec-sub" style="text-align:center;padding:12px 0;">Активных записей нет</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(d => `
+    <div class="debt-row">
+      <div class="debt-top">
+        <div style="font-weight:600;font-size:14px;">${d.person}</div>
+        <div style="font-weight:700;color:${d.type === 'they' ? '#52c47c' : 'var(--red)'};">${fmtMoney(d.amount)}</div>
+      </div>
+      <div class="debt-controls">
+        <input type="number" id="pay_${d.id}" placeholder="Сумма возврата, ₽">
+        <button onclick="payDebt('${d.id}', false)">Внести</button>
+        <button class="close-all" onclick="payDebt('${d.id}', true)">Закрыть</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function setDebtFilter(tab) {
+  currentDebtTab = tab;
+  document.getElementById("dTabThey").classList.toggle("active", tab === "they");
+  document.getElementById("dTabMe").classList.toggle("active", tab === "me");
+  renderFinance();
+}
+
+function openTxModal(type) {
+  currentTxType = type;
+  document.getElementById("txAmount").value = "";
+  document.getElementById("txAccField").style.display = type === "transfer" ? "none" : "block";
+  document.getElementById("txDirField").style.display = type === "transfer" ? "block" : "none";
+  document.getElementById("txModalTitle").textContent =
+    type === "in" ? "Добавить доход" : type === "out" ? "Записать расход" : "Перевод между счетами";
+  openModal("txModal");
+}
+
+function submitTx() {
+  const amt = Number(document.getElementById("txAmount").value);
+  if (!amt || amt <= 0) return;
+
+  if (currentTxType === "transfer") {
+    const dir = document.getElementById("txDirection").value;
+    if (dir === "main_to_sav") {
+      state.mainBalance -= amt;
+      state.savingsBalance += amt;
+    } else {
+      state.savingsBalance -= amt;
+      state.mainBalance += amt;
+    }
+  } else {
+    const acc = document.getElementById("txAccount").value;
+    const delta = currentTxType === "in" ? amt : -amt;
+    if (acc === "main") state.mainBalance += delta;
+    else state.savingsBalance += delta;
+  }
+
+  closeModal("txModal");
+  saveState();
+}
+
+function createDebt() {
+  const type = document.getElementById("debtType").value;
+  const person = document.getElementById("debtPerson").value.trim();
+  const amount = Number(document.getElementById("debtAmount").value);
+  if (!person || !amount || amount <= 0) return;
+
+  state.debts.push({ id: "d_" + Date.now(), type, person, amount });
+  document.getElementById("debtPerson").value = "";
+  document.getElementById("debtAmount").value = "";
+  closeModal("debtModal");
+  saveState();
+}
+
+function payDebt(id, full) {
+  const idx = state.debts.findIndex(d => d.id === id);
+  if (idx === -1) return;
+  const d = state.debts[idx];
+  const inputVal = Number(document.getElementById("pay_" + id).value);
+  const pay = full ? d.amount : inputVal;
+  if (!pay || pay <= 0) return;
+
+  const actual = Math.min(d.amount, pay);
+  d.amount -= actual;
+  if (d.type === "they") state.mainBalance += actual;
+  else state.mainBalance -= actual;
+
+  if (d.amount <= 0) state.debts.splice(idx, 1);
+  saveState();
+}
+
+function saveGoal() {
+  const val = Number(document.getElementById("goalInput").value);
+  if (val > 0) state.savingsGoal = val;
+  closeModal("goalModal");
+  saveState();
+}
+
+function renderAnalytics() {
+  const totalXp = state.branches.reduce((s, b) => s + b.xp, 0);
+  const totalDone = state.tasks.reduce((s, t) => s + t.count, 0);
+  const weightLogs = state.logs.filter(l => l.weight);
+  const lastW = weightLogs.length ? weightLogs[weightLogs.length - 1].weight + " кг" : "—";
+
+  document.getElementById("kpiTotalXp").textContent = totalXp;
+  document.getElementById("kpiDone").textContent = totalDone;
+  document.getElementById("kpiWeight").textContent = lastW;
+
+  const logsList = document.getElementById("manualLogsList");
+  const sorted = [...state.logs].sort((a, b) => b.date.localeCompare(a.date));
+  logsList.innerHTML = sorted.length ? sorted.map(l => `
+    <div class="task-item" style="padding:7px 0;">
+      <div class="task-title" style="font-size:13px;">${l.date}</div>
+      <div class="task-meta">XP: ${l.xp || 0} · Капитал: ${l.cap ? fmtMoney(l.cap) : '—'} · Вес: ${l.weight || '—'}</div>
+    </div>
+  `).join("") : `<div class="sec-sub">Записей пока нет</div>`;
+
+  renderChart();
+}
+
+function renderChart() {
+  const metric = document.getElementById("chartMetric").value;
+  const titles = { xp: "График активности (XP)", cap: "Динамика капитала (₽)", weight: "Динамика веса тела (кг)" };
+  document.getElementById("chartTitle").textContent = titles[metric];
+
+  const data = [...state.logs]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-10)
+    .map(l => ({ label: l.date.slice(5), val: Number(l[metric] || 0) }))
+    .filter(d => d.val > 0);
+
+  const box = document.getElementById("chartContainer");
+  if (!data.length) {
+    box.innerHTML = `<div class="sec-sub" style="text-align:center;padding-top:55px;">Добавь данные через «+ Ввести» или выполняй задачи</div>`;
+    return;
+  }
+
+  const w = 360, h = 148, pad = 22;
+  const maxV = Math.max(...data.map(d => d.val));
+  const minV = metric === "weight" ? Math.min(...data.map(d => d.val)) * 0.95 : 0;
+  const range = Math.max(1, maxV - minV);
+
+  const pts = data.map((d, i) => {
+    const x = pad + (i * (w - pad * 2)) / Math.max(1, data.length - 1);
+    const y = h - pad - ((d.val - minV) / range) * (h - pad * 2);
+    return { x, y, ...d };
+  });
+
+  const line = pts.map(p => `${p.x},${p.y}`).join(" ");
+  const dots = pts.map(p => `
+    <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#f5a623"/>
+    <text x="${p.x}" y="${h - 5}" fill="#8e8e98" font-size="9" text-anchor="middle">${p.label}</text>
+  `).join("");
+
+  box.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <polyline fill="none" stroke="#f5a623" stroke-width="2.5" points="${line}"/>
+      ${dots}
+    </svg>
+  `;
+}
+
+function saveManualLog() {
+  const date = document.getElementById("logDate").value || todayStr();
+  const xp = document.getElementById("logXp").value;
+  const cap = document.getElementById("logCap").value;
+  const weight = document.getElementById("logWeight").value;
+
+  let log = state.logs.find(l => l.date === date);
+  if (!log) {
+    log = { date, xp: 0, cap: 0, weight: null };
+    state.logs.push(log);
+  }
+  if (xp !== "") log.xp = Number(xp);
+  if (cap !== "") log.cap = Number(cap);
+  if (weight !== "") log.weight = Number(weight);
+
+  closeModal("manualLogModal");
+  saveState();
+}
+
+function setAddMode(mode) {
+  document.getElementById("mTabTask").classList.toggle("active", mode === "task");
+  document.getElementById("mTabBranch").classList.toggle("active", mode === "branch");
+  document.getElementById("formTask").style.display = mode === "task" ? "block" : "none";
+  document.getElementById("formBranch").style.display = mode === "branch" ? "block" : "none";
+}
+
+function createTask() {
+  const branch = document.getElementById("newTaskBranch").value;
+  const title = document.getElementById("newTaskTitle").value.trim();
+  const xp = Number(document.getElementById("newTaskXp").value) || 20;
+  const repeat = document.getElementById("newTaskRepeat").value;
+  if (!title) return;
+
+  state.tasks.push({ id: "t_" + Date.now(), branch, title, xp, repeat, count: 0, lastDate: "" });
+  document.getElementById("newTaskTitle").value = "";
+  closeModal("addModal");
+  saveState();
+}
+
+function createBranch() {
+  const name = document.getElementById("newBranchName").value.trim();
+  const color = document.getElementById("newBranchColor").value;
+  if (!name) return;
+
+  state.branches.push({ id: "b_" + Date.now(), name, color, xp: 0 });
+  document.getElementById("newBranchName").value = "";
+  closeModal("addModal");
+  saveState();
+}
+
+function switchPage(page, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + page).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function openModal(id) {
+  if (id === "manualLogModal") document.getElementById("logDate").value = todayStr();
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `CORE_backup_${todayStr()}.json`;
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.branches && data.tasks) {
+        state = data;
+        saveState();
+        alert("Бэкап успешно загружен");
+      }
+    } catch (err) {
+      alert("Ошибка чтения файла");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAll() {
+  if (confirm("Точно сбросить весь прогресс, уровни и счета?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = loadState();
+    saveState();
+  }
+}
+
+// Init author links
+if (AUTHOR_CONFIG.donateUrl) {
+  document.getElementById("donateLinkBtn").href = AUTHOR_CONFIG.donateUrl;
+}
+if (AUTHOR_CONFIG.telegramUrl) {
+  document.getElementById("tgLinkWrap").style.display = "block";
+  document.getElementById("tgLinkBtn").href = AUTHOR_CONFIG.telegramUrl;
+}
+
+renderAll();
+</script>
+</body>
+</html>
